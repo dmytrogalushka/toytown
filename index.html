@@ -28,7 +28,6 @@
   #stage.playing #intro { display: none; }
   .card { width: min(820px, 100%); display: grid; gap: 18px; justify-items: center; text-align: center; }
   h1 { margin: 0; font-size: clamp(30px, 6vw, 52px); line-height: 1; letter-spacing: 0.02em; color: #ffd23f; }
-  h1 + p { margin: -8px 0 0; color: var(--muted); }
   #play { font: 700 18px/1 system-ui, sans-serif; letter-spacing: 0.04em; color: #fff; background: var(--accent);
     border: 0; border-radius: 999px; padding: 14px 30px; cursor: pointer; }
   #play:disabled { opacity: 0.5; cursor: progress; }
@@ -50,7 +49,6 @@
   <div id="intro">
     <div class="card">
       <h1>TOY TOWN</h1>
-      <p>a 32 cm toy truck in a full-size street</p>
       <button id="play" disabled>Loading…</button>
       <p class="rotate">Best played sideways: turn your phone.</p>
       <p class="homescreen">Full screen on iPhone: tap Share, then <b>Add to Home Screen</b>, and open Toy Town from
@@ -201,7 +199,7 @@ function radioAudio() {
   if (radio.audio) return radio.audio;
   const a = new Audio();
   a.preload = 'none';
-  a.volume = 0.7;   // under the game's own sounds (ignored on iPhone)
+  a.volume = 0.3;   // under the game's own sounds; the game's SETTINGS set it (radioTick; iPhone ignores it)
   a.addEventListener('playing', () => { if (radio.on) { radio.heard = true; radio.tries = 0; radioSay('ON AIR'); } });
   a.addEventListener('error', () => radioLost());
   a.addEventListener('ended', () => radioLost());
@@ -247,8 +245,10 @@ function radioLost() {
 function radioTick() {
   const vm = radioVm();
   if (!vm) return;
-  const st = vm.number('radio'), lv = vm.boolean('radioLive');
+  const st = vm.number('radio'), lv = vm.boolean('radioLive'), rv = vm.number('radioVol');
   const want = st ? Math.round(st.value) : 0;
+  // the SETTINGS screen's RADIO volume (0..1, 50 % to start): at most 0.6, so the engine stays heard
+  if (radio.audio && rv) radio.audio.volume = Math.max(0, Math.min(1, rv.value)) * 0.6;
   if (want !== radio.want) {
     radio.want = want;
     radio.tries = 0;
